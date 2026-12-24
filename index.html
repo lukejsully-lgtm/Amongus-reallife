@@ -1,72 +1,161 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Among Us Roles</title>
+<title>Party Role & Team Picker</title>
 <style>
-*{box-sizing:border-box}body{font-family:system-ui,-apple-system,sans-serif;background:#0b1020;color:#f5f5f5;margin:0;padding:16px;display:flex;justify-content:center;min-height:100vh}
-.card{background:#151b30;border-radius:16px;padding:20px;width:100%;max-width:380px;align-self:flex-start;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:system-ui,-apple-system,sans-serif;background:#0b1020;color:#f5f5f5;margin:0;padding:16px;display:flex;justify-content:center;min-height:100vh}
+.card{background:#151b30;border-radius:18px;padding:20px;width:100%;max-width:390px;align-self:flex-start;box-shadow:0 12px 32px rgba(0,0,0,.45)}
 h1{margin:0 0 12px;font-size:1.45rem;text-align:center}
+.tabs{display:flex;gap:8px;background:#0b1020;padding:5px;border-radius:12px;margin-bottom:14px;border:1px solid #2b3556}
+.tab{flex:1;padding:10px;border-radius:9px;border:0;background:transparent;color:#94a3b8;font-weight:700;font-size:.9rem;cursor:pointer}
+.tab.act{background:#3b82f6;color:#fff}
 .row{display:flex;justify-content:space-between;align-items:center;background:#0b1020;padding:10px 14px;border-radius:10px;margin-bottom:8px;border:1px solid #2b3556}
-.cnt{display:flex;align-items:center;gap:10px}.cnt button{width:32px;height:32px;padding:0;margin:0;border-radius:8px;background:#2b3556;font-size:1.1rem}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
-.chip{padding:8px 12px;border-radius:99px;background:#0b1020;border:1px solid #2b3556;font-size:.85rem;cursor:pointer;user-select:none}
-.chip.on{background:#3b82f6;border-color:#3b82f6;font-weight:700}
-.add{display:flex;gap:8px;margin:10px 0}input{flex:1;padding:10px;border-radius:10px;border:1px solid #2b3556;background:#0b1020;color:#fff;font-size:.95rem}
-button{padding:13px 18px;border-radius:99px;border:0;background:#ff4b5c;color:#fff;font-weight:700;font-size:1rem;cursor:pointer}
-.w{width:100%;margin-top:10px}.grn{background:#10b981}.drk{background:#2b3556;font-size:.85rem;padding:9px}
-.role{font-size:2rem;margin:18px 0;font-weight:800;text-align:center}.sub{font-size:.85rem;opacity:.8;text-align:center;margin:6px 0}.hid{display:none}
+.cnt{display:flex;align-items:center;gap:10px}
+.cnt button{width:32px;height:32px;padding:0;margin:0;border-radius:8px;background:#2b3556;color:#fff;border:0;font-size:1.1rem;font-weight:700}
+.add{display:flex;gap:8px;margin:10px 0}
+input{flex:1;padding:11px;border-radius:10px;border:1px solid #2b3556;background:#0b1020;color:#fff;font-size:.95rem;outline:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;min-height:10px}
+.chip{padding:7px 12px;border-radius:99px;background:#3b82f6;color:#fff;font-size:.85rem;font-weight:700;cursor:pointer}
+.chip.hs{background:#1e293b;border:1px solid #334155}
+.btn{width:100%;padding:13px;border-radius:99px;border:0;background:#ff4b5c;color:#fff;font-weight:700;font-size:1rem;cursor:pointer;margin-top:10px}
+.grn{background:#10b981}.drk{background:#2b3556;font-size:.85rem;padding:10px}
+.role{font-size:2rem;margin:18px 0;font-weight:800;text-align:center}
+.sub{font-size:.85rem;color:#94a3b8;text-align:center;margin:6px 0}
+.res-item{background:#0b1020;border:1px solid #2b3556;border-radius:10px;padding:11px 14px;margin-top:8px;display:flex;justify-content:space-between;align-items:center}
+.tag{padding:3px 9px;border-radius:99px;font-size:.72rem;font-weight:800;text-transform:uppercase}
+.t-seek{background:#e11d48}.t-hide{background:#2563eb}.hid{display:none}
 </style>
 </head>
 <body>
-<div id="sSet" class="card">
-  <h1>Among Us Setup</h1>
-  <div class="row"><span>Total Players</span><div class="cnt"><button onclick="chg('p',-1)">-</button><b id="vP">8</b><button onclick="chg('p',1)">+</button></div></div>
-  <div class="row"><span>Imposters</span><div class="cnt"><button onclick="chg('i',-1)">-</button><b id="vI">1</b><button onclick="chg('i',1)">+</button></div></div>
-  <div class="sub" style="text-align:left;margin-top:10px">Tap roles to include (rest fill with Crewmate):</div>
-  <div id="chips" class="chips"></div>
-  <div class="add"><input id="newR" placeholder="Add custom role..." maxlength="18"><button class="grn" style="padding:10px 14px;border-radius:10px" onclick="addRole()">Add</button></div>
-  <div id="sum" class="sub"></div>
-  <button class="w" onclick="start()">Start Game</button>
+
+<div class="card">
+  <div id="modeTabs" class="tabs">
+    <button id="tabAU" class="tab act" onclick="setMode('au')">Among Us</button>
+    <button id="tabHS" class="tab" onclick="setMode('hs')">Hide &amp; Seek</button>
+  </div>
+
+  <!-- AMONG US SETUP -->
+  <div id="auSet">
+    <h1>Among Us Setup</h1>
+    <div class="row"><span>Total Players</span><div class="cnt"><button onclick="chg('p',-1)">-</button><b id="vP">8</b><button onclick="chg('p',1)">+</button></div></div>
+    <div class="row"><span>Imposters</span><div class="cnt"><button onclick="chg('i',-1)">-</button><b id="vI">1</b><button onclick="chg('i',1)">+</button></div></div>
+    <div class="add">
+      <input id="inRole" placeholder="Type extra role (e.g. Sheriff)..." maxlength="18" onkeydown="if(event.key==='Enter')addRole()">
+      <button class="grn" style="padding:0 16px;border-radius:10px;border:0;color:#fff;font-weight:700" onclick="addRole()">Add</button>
+    </div>
+    <div id="auChips" class="chips"></div>
+    <div id="auSum" class="sub"></div>
+    <button class="btn" onclick="startAU()">Start Role Draw</button>
+  </div>
+
+  <!-- AMONG US PASS & PLAY -->
+  <div id="auPlay" class="hid">
+    <h1>Among Us Roles</h1>
+    <div id="auProg" class="sub"></div>
+    <div id="auMsg" class="sub" style="margin-top:10px;font-size:1rem;color:#fff"></div>
+    <div id="auRole" class="role"></div>
+    <button id="bShow" class="btn" onclick="showR()">Show My Role</button>
+    <button id="bHide" class="btn grn hid" onclick="hideR()">Hide &amp; Pass</button>
+    <div class="sub" style="margin-top:12px">No one should look while a role is shown.</div>
+    <button class="btn drk" style="margin-top:16px" onclick="resetAU()">Reset / Change Setup</button>
+  </div>
+
+  <!-- HIDE & SEEK SETUP -->
+  <div id="hsSet" class="hid">
+    <h1>Hide &amp; Seek Picker</h1>
+    <div class="row"><span>Number of Seekers</span><div class="cnt"><button onclick="chg('s',-1)">-</button><b id="vS">1</b><button onclick="chg('s',1)">+</button></div></div>
+    <div class="add">
+      <input id="inName" placeholder="Add player name..." maxlength="18" onkeydown="if(event.key==='Enter')addName()">
+      <button class="grn" style="padding:0 16px;border-radius:10px;border:0;color:#fff;font-weight:700" onclick="addName()">Add</button>
+    </div>
+    <div id="hsChips" class="chips"></div>
+    <div id="hsSum" class="sub">Add at least 2 players to pick Seekers.</div>
+    <button class="btn" onclick="pickHS()">Pick Seekers</button>
+  </div>
+
+  <!-- HIDE & SEEK RESULTS -->
+  <div id="hsRes" class="hid">
+    <h1>Teams Selected</h1>
+    <div id="hsList"></div>
+    <button class="btn grn" onclick="pickHS()">Re-Roll Same Group</button>
+    <button class="btn drk" onclick="backHS()">Edit Players / Seekers</button>
+  </div>
 </div>
-<div id="sPlay" class="card hid">
-  <h1>Among Us Roles</h1>
-  <div id="prog" class="sub"></div>
-  <div id="msg" class="sub" style="margin-top:10px;font-size:1rem">Pass the device to Player 1.</div>
-  <div id="role" class="role"></div>
-  <button id="bShow" class="w" onclick="showR()">Show My Role</button>
-  <button id="bHide" class="w grn hid" onclick="hideR()">Hide &amp; Pass</button>
-  <div class="sub" style="margin-top:12px">No one should look while a role is shown.</div>
-  <button class="w drk" style="margin-top:18px" onclick="reset()">Reset / Change Setup</button>
-</div>
+
 <script>
-let P=8,I=1,pool=[{n:"Noisemaker",on:true},{n:"Sheriff",on:true},{n:"Jester",on:true},{n:"Troll",on:true}],deck=[],idx=0;
+let mode='au',P=8,I=1,S=1,roles=[],names=[],deck=[],idx=0;
 const $=id=>document.getElementById(id);
+
+function setMode(m){
+  mode=m;
+  $("tabAU").classList.toggle("act",m==='au');
+  $("tabHS").classList.toggle("act",m==='hs');
+  ["auSet","auPlay","hsSet","hsRes"].forEach(s=>$(s).classList.add("hid"));
+  $(m==='au'?"auSet":"hsSet").classList.remove("hid");
+  render();
+}
+
+function chg(t,d){
+  if(t==='p'){P=Math.min(15,Math.max(3,P+d));if(I>=P)I=P-1;}
+  if(t==='i'){I=Math.min(Math.max(1,P-1),Math.max(1,I+d));}
+  if(t==='s'){const maxS=Math.max(1,names.length-1);S=Math.min(maxS,Math.max(1,S+d));}
+  render();
+}
+
 function render(){
   $("vP").textContent=P;$("vI").textContent=I;
-  $("chips").innerHTML=pool.map((r,x)=>`<div class="chip ${r.on?'on':''}" onclick="tog(${x})">${r.n}</div>`).join("");
-  const act=pool.filter(r=>r.on).length,crew=P-I-act;
-  $("sum").textContent=crew<0?"Too many roles for player count!":`${I} Imposter, ${act} Special, ${crew} Crewmate`;
+  if(names.length>1&&S>=names.length)S=names.length-1;
+  $("vS").textContent=S;
+
+  $("auChips").innerHTML=roles.map((r,x)=>`<div class="chip" onclick="delRole(${x})">${r} ×</div>`).join("");
+  const crew=P-I-roles.length;
+  $("auSum").textContent=crew<0?"Too many extra roles for player count!":`${I} Imposter, ${roles.length} Extra, ${crew} Crewmate`;
+
+  $("hsChips").innerHTML=names.map((n,x)=>`<div class="chip hs" onclick="delName(${x})">${n} ×</div>`).join("");
+  $("hsSum").textContent=names.length<2?"Add at least 2 players to pick Seekers.":`${names.length} Players • ${S} Seeker${S>1?'s':''}, ${names.length-S} Hider${names.length-S>1?'s':''}`;
 }
-function chg(t,d){if(t==='p')P=Math.min(15,Math.max(3,P+d));if(t==='i')I=Math.min(Math.max(1,P-1),Math.max(1,I+d));if(I>=P)I=P-1;render();}
-function tog(x){pool[x].on=!pool[x].on;render();}
-function addRole(){const v=$("newR").value.trim();if(!v)return;pool.push({n:v,on:true});$("newR").value="";render();}
-function start(){
-  const act=pool.filter(r=>r.on).map(r=>r.n),crew=P-I-act.length;
-  if(crew<0)return alert("Reduce selected roles or increase players!");
-  deck=[...Array(I).fill("Imposter"),...act,...Array(crew).fill("Crewmate")];
-  for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
-  idx=0;$("sSet").classList.add("hid");$("sPlay").classList.remove("hid");updPlay();
+
+function addRole(){const v=$("inRole").value.trim();if(!v)return;roles.push(v);$("inRole").value="";render();}
+function delRole(x){roles.splice(x,1);render();}
+function addName(){const v=$("inName").value.trim();if(!v)return;names.push(v);$("inName").value="";render();}
+function delName(x){names.splice(x,1);render();}
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a;}
+
+function startAU(){
+  const crew=P-I-roles.length;
+  if(crew<0)return alert("Remove an extra role or increase Total Players!");
+  deck=shuffle([...Array(I).fill("Imposter"),...roles,...Array(crew).fill("Crewmate")]);
+  idx=0;$("modeTabs").classList.add("hid");$("auSet").classList.add("hid");$("auPlay").classList.remove("hid");updAU();
 }
-function updPlay(){
-  $("role").textContent="";$("bHide").classList.add("hid");
-  if(idx>=P){$("prog").textContent="All roles drawn!";$("msg").textContent="Start the game!";$("bShow").classList.add("hid")}
-  else{$("prog").textContent=`Player ${idx+1} of ${P}`;$("msg").textContent=`Pass device to Player ${idx+1}.`;$("bShow").classList.remove("hid")}
+function updAU(){
+  $("auRole").textContent="";$("bHide").classList.add("hid");
+  if(idx>=P){$("auProg").textContent="All roles drawn!";$("auMsg").textContent="Start the game!";$("bShow").classList.add("hid");}
+  else{$("auProg").textContent=`Player ${idx+1} of ${P}`;$("auMsg").textContent=`Pass device to Player ${idx+1}.`;$("bShow").classList.remove("hid");}
 }
-function showR(){$("role").textContent=deck[idx];$("msg").textContent="This is your secret role.";$("bShow").classList.add("hid");$("bHide").classList.remove("hid")}
-function hideR(){idx++;updPlay()}
-function reset(){const p=prompt("Host password to reset:");if(p==="Stardust4901"){$("sPlay").classList.add("hid");$("sSet").classList.remove("hid");render()}else if(p!==null)alert("Incorrect password.")}
+function showR(){$("auRole").textContent=deck[idx];$("auMsg").textContent="This is your secret role.";$("bShow").classList.add("hid");$("bHide").classList.remove("hid");}
+function hideR(){idx++;updAU();}
+function resetAU(){
+  const p=prompt("Host password to reset:");
+  if(p==="Stardust4901"){$("auPlay").classList.add("hid");$("modeTabs").classList.remove("hid");$("auSet").classList.remove("hid");render();}
+  else if(p!==null)alert("Incorrect password.");
+}
+
+function pickHS(){
+  if(names.length<2)return alert("Add at least 2 players first!");
+  if(S>=names.length)return alert("Seekers must be less than total players!");
+  const picked=shuffle([...names]),seekers=new Set(picked.slice(0,S));
+  $("hsList").innerHTML=names.map(n=>{
+    const isS=seekers.has(n);
+    return `<div class="res-item"><b>${n}</b><span class="tag ${isS?'t-seek':'t-hide'}">${isS?'Seeker':'Hider'}</span></div>`;
+  }).join("");
+  $("modeTabs").classList.add("hid");$("hsSet").classList.add("hid");$("hsRes").classList.remove("hid");
+}
+function backHS(){$("hsRes").classList.add("hid");$("modeTabs").classList.remove("hid");$("hsSet").classList.remove("hid");render();}
+
 render();
 </script>
 </body>
